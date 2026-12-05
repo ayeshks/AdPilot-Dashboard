@@ -13,6 +13,9 @@ export const APP_CONFIG = {
     REFRESH_TOKEN: '/auth/refresh-token',
     LOGOUT: '/auth/logout',
     PROFILE: '/auth/me',
+    MCP_AUTH_TOKEN: (userID) => `/auth/authToken/${encodeURIComponent(userID)}`,
+    MCP_CONNECT: '/auth/mcp-connect',
+    META_TOKEN: '/meta/token',
   },
   COOKIE_KEYS: {
     ACCESS_TOKEN: 'adpilot_token',
@@ -454,11 +457,71 @@ export const authApi = {
   },
 }
 
+/**
+ * MCP authentication & connection API helpers (Bearer JWT attached automatically).
+ */
+export const mcpApi = {
+  async createAuthToken(userID) {
+    if (!userID) {
+      throw new Error('User ID is required to generate an MCP auth token.')
+    }
+
+    const data = await apiMethod.post(APP_CONFIG.ENDPOINTS.MCP_AUTH_TOKEN(userID), {})
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to generate MCP auth token.'))
+    }
+
+    return data
+  },
+
+  async getMcpConnect(userID) {
+    if (!userID) {
+      throw new Error('User ID is required to load MCP connection details.')
+    }
+
+    const data = await apiMethod.post(APP_CONFIG.ENDPOINTS.MCP_CONNECT, {
+      userID,
+    })
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to retrieve MCP connection details.'))
+    }
+
+    return data
+  },
+}
+
+/**
+ * Meta Ads integration API helpers.
+ */
+export const metaApi = {
+  async saveMetaToken({ userID, metaToken, metaAdAccountId }) {
+    if (!userID) {
+      throw new Error('User ID is required to connect Meta Ads.')
+    }
+
+    const data = await apiMethod.post(APP_CONFIG.ENDPOINTS.META_TOKEN, {
+      userID,
+      metaToken,
+      metaAdAccountId,
+    })
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to save Meta token configuration.'))
+    }
+
+    return data
+  },
+}
+
 export default {
   APP_CONFIG,
   apiClient,
   apiMethod,
   authApi,
+  mcpApi,
+  metaApi,
   setCookie,
   getCookie,
   deleteCookie,
