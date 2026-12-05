@@ -2,12 +2,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
 import DashboardView from '@/views/DashboardView.vue'
+import McpView from '@/views/McpView.vue'
+import OverviewView from '@/views/OverviewView.vue'
+import CampaignsView from '@/views/CampaignsView.vue'
+import AnalyticsView from '@/views/AnalyticsView.vue'
+import SettingsView from '@/views/SettingsView.vue'
 import { isAuthenticated, setUnauthorizedHandler } from '@/services/appSetting'
 
 const routes = [
   {
     path: '/',
-    redirect: () => (isAuthenticated() ? '/dashboard' : '/login'),
+    redirect: () => (isAuthenticated() ? '/dashboard/mcp' : '/login'),
   },
   {
     path: '/login',
@@ -23,9 +28,66 @@ const routes = [
   },
   {
     path: '/dashboard',
-    name: 'Dashboard',
     component: DashboardView,
-    meta: { requiresAuth: true, title: 'Dashboard — AdPilot' },
+    redirect: '/dashboard/mcp',
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: 'mcp',
+        name: 'Mcp',
+        component: McpView,
+        meta: {
+          requiresAuth: true,
+          title: 'MCP — AdPilot',
+          pageTitle: 'MCP',
+          pageSubtitle: 'Model Context Protocol endpoint and client setup',
+        },
+      },
+      {
+        path: 'overview',
+        name: 'Overview',
+        component: OverviewView,
+        meta: {
+          requiresAuth: true,
+          title: 'Overview — AdPilot',
+          pageTitle: 'Overview',
+          pageSubtitle: 'Workspace summary and performance metrics',
+        },
+      },
+      {
+        path: 'campaigns',
+        name: 'Campaigns',
+        component: CampaignsView,
+        meta: {
+          requiresAuth: true,
+          title: 'Campaigns — AdPilot',
+          pageTitle: 'Campaigns',
+          pageSubtitle: 'Manage and monitor your ad campaigns',
+        },
+      },
+      {
+        path: 'analytics',
+        name: 'Analytics',
+        component: AnalyticsView,
+        meta: {
+          requiresAuth: true,
+          title: 'Analytics — AdPilot',
+          pageTitle: 'Analytics',
+          pageSubtitle: 'Spend, CTR, and ROAS reporting',
+        },
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: SettingsView,
+        meta: {
+          requiresAuth: true,
+          title: 'Settings — AdPilot',
+          pageTitle: 'Settings',
+          pageSubtitle: 'Account profile and unique workspace URL',
+        },
+      },
+    ],
   },
   {
     path: '/:pathMatch(.*)*',
@@ -50,7 +112,7 @@ router.beforeEach((to) => {
   }
 
   if (to.meta?.guestOnly && authed) {
-    return { name: 'Dashboard' }
+    return { name: 'Mcp' }
   }
 
   return true
