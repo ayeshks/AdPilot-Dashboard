@@ -34,6 +34,12 @@ const navItems = [
     icon: 'mcp',
   },
   {
+    name: 'Scraping',
+    label: 'Scraping',
+    to: '/dashboard/scraping',
+    icon: 'scraping',
+  },
+  {
     name: 'Overview',
     label: 'Overview',
     to: '/dashboard/overview',
@@ -224,6 +230,24 @@ function isActive(item) {
           <path d="M20 14h3" />
           <path d="M1 9h3" />
           <path d="M1 14h3" />
+        </svg>
+
+        <!-- Scraping Icon -->
+        <svg
+          v-else-if="item.icon === 'scraping'"
+          class="h-5 w-5 shrink-0 transition"
+          :class="isActive(item) ? 'text-cyan-300' : 'text-slate-400 group-hover:text-slate-200'"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+          <path d="M11 8v6" />
+          <path d="M8 11h6" />
         </svg>
 
         <!-- Overview Icon -->

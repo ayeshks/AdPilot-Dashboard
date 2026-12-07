@@ -16,6 +16,10 @@ export const APP_CONFIG = {
     MCP_AUTH_TOKEN: (userID) => `/auth/authToken/${encodeURIComponent(userID)}`,
     MCP_CONNECT: '/auth/mcp-connect',
     META_TOKEN: '/meta/token',
+    SCRAPING_KEYWORD: '/scraping/keyword',
+    SCRAPING_BY_USER: (userID) => `/scraping/${encodeURIComponent(userID)}`,
+    SCRAPING_RUN: '/scraping/run',
+    SCRAPING_RECENT: (userID) => `/scraping/recent/${encodeURIComponent(userID)}`,
   },
   COOKIE_KEYS: {
     ACCESS_TOKEN: 'adpilot_token',
@@ -515,6 +519,77 @@ export const metaApi = {
   },
 }
 
+/**
+ * Scraping & SERP ranking API helpers (Bearer JWT attached automatically).
+ */
+export const scrapingApi = {
+  async addKeyword({ userID, keyword }) {
+    if (!userID) {
+      throw new Error('User ID is required to add a keyword.')
+    }
+
+    const data = await apiMethod.post(APP_CONFIG.ENDPOINTS.SCRAPING_KEYWORD, {
+      userID,
+      keyword,
+    })
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to add keyword.'))
+    }
+
+    return data
+  },
+
+  async getKeywords(userID) {
+    if (!userID) {
+      throw new Error('User ID is required to load scraping keywords.')
+    }
+
+    const data = await apiMethod.get(APP_CONFIG.ENDPOINTS.SCRAPING_BY_USER(userID))
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to fetch keywords.'))
+    }
+
+    return data
+  },
+
+  async runScraping({ userID, domain }) {
+    if (!userID) {
+      throw new Error('User ID is required to run scraping.')
+    }
+
+    const data = await apiMethod.post(
+      APP_CONFIG.ENDPOINTS.SCRAPING_RUN,
+      {
+        userID,
+        domain,
+      },
+      { timeout: 60000 },
+    )
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to run scraping.'))
+    }
+
+    return data
+  },
+
+  async getRecentRuns(userID) {
+    if (!userID) {
+      throw new Error('User ID is required to load recent scraping runs.')
+    }
+
+    const data = await apiMethod.get(APP_CONFIG.ENDPOINTS.SCRAPING_RECENT(userID))
+
+    if (data?.isSuccess === false) {
+      throw new Error(extractApiError(data, 'Failed to fetch recent scraping records.'))
+    }
+
+    return data
+  },
+}
+
 export default {
   APP_CONFIG,
   apiClient,
@@ -522,6 +597,7 @@ export default {
   authApi,
   mcpApi,
   metaApi,
+  scrapingApi,
   setCookie,
   getCookie,
   deleteCookie,

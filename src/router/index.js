@@ -3,6 +3,7 @@ import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import McpView from '@/views/McpView.vue'
+import ScrapingView from '@/views/ScrapingView.vue'
 import OverviewView from '@/views/OverviewView.vue'
 import CampaignsView from '@/views/CampaignsView.vue'
 import AnalyticsView from '@/views/AnalyticsView.vue'
@@ -41,6 +42,17 @@ const routes = [
           title: 'MCP — AdPilot',
           pageTitle: 'MCP',
           pageSubtitle: 'Model Context Protocol endpoint and client setup',
+        },
+      },
+      {
+        path: 'scraping',
+        name: 'Scraping',
+        component: ScrapingView,
+        meta: {
+          requiresAuth: true,
+          title: 'Scraping — AdPilot',
+          pageTitle: 'Scraping',
+          pageSubtitle: 'Track keywords, run domain SERP scraping, and monitor rankings',
         },
       },
       {
